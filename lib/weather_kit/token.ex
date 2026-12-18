@@ -17,9 +17,8 @@ defmodule WeatherKit.Token do
 
     with :ok <- validate_credentials(config),
          :ok <- validate_ttl(config.token_ttl_seconds),
-         {:ok, pem} <- private_key_pem(config),
-         {:ok, jwt} <- sign(config, pem) do
-      {:ok, jwt}
+         {:ok, pem} <- private_key_pem(config) do
+      sign(config, pem)
     end
   end
 

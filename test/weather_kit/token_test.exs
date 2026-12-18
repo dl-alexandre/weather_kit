@@ -38,6 +38,12 @@ defmodule WeatherKit.TokenTest do
     assert claims["exp"] == claims["iat"] + 3600
   end
 
+  test "inspecting the configuration hides credential material", %{opts: opts} do
+    config = WeatherKit.Config.load(opts ++ [private_key_path: "/secure/key.p8"])
+    refute inspect(config) =~ "PRIVATE KEY"
+    refute inspect(config) =~ "/secure/key.p8"
+  end
+
   test "uses the configured token lifetime", %{opts: opts} do
     assert {:ok, token} = Token.generate_jwt(Keyword.put(opts, :token_ttl_seconds, 900))
     [_, payload64, _] = String.split(token, ".")

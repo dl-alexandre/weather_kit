@@ -18,9 +18,8 @@ defmodule WeatherKit.Client do
     config = Config.load(opts)
 
     with :ok <- validate_transport_config(config),
-         {:ok, token} <- Token.generate_jwt(opts),
-         {:ok, body} <- request(config, token, path, params) do
-      {:ok, body}
+         {:ok, token} <- Token.generate_jwt(opts) do
+      request(config, token, path, params)
     end
   end
 

@@ -8,8 +8,8 @@ defmodule WeatherKit do
   """
 
   alias WeatherKit.{
-    Availability,
     Attribution,
+    Availability,
     Client,
     DataSet,
     Error,
@@ -64,9 +64,8 @@ defmodule WeatherKit do
          {:ok, dates} <- weather_dates(opts),
          params <- weather_params(datasets, country, timezone, dates),
          path <- weather_path(language, latitude, longitude),
-         {:ok, response} <- Client.get(path, params, opts),
-         {:ok, weather} <- weather_response(response) do
-      {:ok, weather}
+         {:ok, response} <- Client.get(path, params, opts) do
+      weather_response(response)
     end
   end
 
@@ -84,9 +83,8 @@ defmodule WeatherKit do
          :ok <- validate_coordinate(longitude, :longitude, -180, 180),
          {:ok, country} <- country(opts, true),
          path <- "/api/v1/availability/#{coordinate(latitude)}/#{coordinate(longitude)}",
-         {:ok, response} <- Client.get(path, %{"country" => country}, opts),
-         {:ok, availability} <- availability_response(response) do
-      {:ok, availability}
+         {:ok, response} <- Client.get(path, %{"country" => country}, opts) do
+      availability_response(response)
     end
   end
 
@@ -102,9 +100,8 @@ defmodule WeatherKit do
          :ok <- validate_uuid(id),
          {:ok, language} <- language(opts),
          path <- "/api/v1/weatherAlert/#{language}/#{id}",
-         {:ok, response} <- Client.get(path, %{}, opts),
-         {:ok, alert} <- alert_response(response) do
-      {:ok, alert}
+         {:ok, response} <- Client.get(path, %{}, opts) do
+      alert_response(response)
     end
   end
 
@@ -118,9 +115,8 @@ defmodule WeatherKit do
   def attribution(opts \\ []) do
     with :ok <- validate_options(opts, [:language]),
          {:ok, language} <- language(opts),
-         {:ok, response} <- Client.get("/attribution/#{language}", %{}, opts),
-         {:ok, attribution} <- attribution_response(response) do
-      {:ok, attribution}
+         {:ok, response} <- Client.get("/attribution/#{language}", %{}, opts) do
+      attribution_response(response)
     end
   end
 

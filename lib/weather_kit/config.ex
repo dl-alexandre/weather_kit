@@ -9,6 +9,7 @@ defmodule WeatherKit.Config do
   @default_base_url "https://weatherkit.apple.com"
   @default_token_ttl 60 * 60
 
+  @derive {Inspect, except: [:private_key, :private_key_path, :req_options]}
   defstruct [
     :team_id,
     :key_id,
@@ -66,13 +67,31 @@ defmodule WeatherKit.Config do
   @doc false
   @spec valid_base_url?(term()) :: boolean()
   def valid_base_url?(base_url) when is_binary(base_url) do
-    case URI.parse(base_url) do
-      %URI{scheme: "https", host: host, userinfo: nil, query: nil, fragment: nil, path: path}
-      when is_binary(host) and host != "" and path in [nil, "", "/"] ->
+    case URI.new(base_url) do
+      {:ok,
+       %URI{
+         scheme: "https",
+         host: host,
+         userinfo: nil,
+         query: nil,
+         fragment: nil,
+         path: path,
+         port: port
+       }}
+      when is_binary(host) and host != "" and port in 1..65_535 and path in [nil, "", "/"] ->
         true
 
-      %URI{scheme: "http", host: host, userinfo: nil, query: nil, fragment: nil, path: path}
-      when is_binary(host) and host != "" and path in [nil, "", "/"] ->
+      {:ok,
+       %URI{
+         scheme: "http",
+         host: host,
+         userinfo: nil,
+         query: nil,
+         fragment: nil,
+         path: path,
+         port: port
+       }}
+      when is_binary(host) and host != "" and port in 1..65_535 and path in [nil, "", "/"] ->
         loopback_host?(host)
 
       _ ->
