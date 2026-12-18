@@ -1,0 +1,14 @@
+/_build/
+/cover/
+/deps/
+/doc/
+/tmp/
+*.tar
+erl_crash.dump
+*.beam
+*.ez
+*.p8
+.elixir_ls/
+.DS_Store
+.idea/
+.vscode/
