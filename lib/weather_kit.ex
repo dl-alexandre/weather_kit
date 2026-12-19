@@ -184,28 +184,27 @@ defmodule WeatherKit do
     end
   end
 
-  defp data_sets(opts) do
-    values = Keyword.get(opts, :data_sets, @default_data_sets)
+  defp data_sets(opts), do: normalize_data_sets(Keyword.get(opts, :data_sets, @default_data_sets))
 
-    if is_list(values) and values != [] do
-      values
-      |> Enum.reduce_while({:ok, []}, fn value, {:ok, acc} ->
-        case dataset_name(value) do
-          {:ok, name} ->
-            {:cont, {:ok, [name | acc]}}
+  defp normalize_data_sets(values) when is_list(values) and values != [] do
+    values
+    |> Enum.reduce_while({:ok, []}, fn value, {:ok, acc} ->
+      case dataset_name(value) do
+        {:ok, name} ->
+          {:cont, {:ok, [name | acc]}}
 
-          :error ->
-            {:halt, {:error, Error.validation(:data_sets, "contains an unsupported dataset")}}
-        end
-      end)
-      |> case do
-        {:ok, names} -> {:ok, names |> Enum.reverse() |> Enum.uniq()}
-        error -> error
+        :error ->
+          {:halt, {:error, Error.validation(:data_sets, "contains an unsupported dataset")}}
       end
-    else
-      {:error, Error.validation(:data_sets, "must be a non-empty list")}
+    end)
+    |> case do
+      {:ok, names} -> {:ok, names |> Enum.reverse() |> Enum.uniq()}
+      error -> error
     end
   end
+
+  defp normalize_data_sets(_),
+    do: {:error, Error.validation(:data_sets, "must be a non-empty list")}
 
   defp dataset_name(value) when is_atom(value) do
     if value in DataSet.all(), do: {:ok, DataSet.to_api_name(value)}, else: :error

@@ -70,7 +70,7 @@ defmodule WeatherKit.Config do
     case URI.new(base_url) do
       {:ok,
        %URI{
-         scheme: "https",
+         scheme: scheme,
          host: host,
          userinfo: nil,
          query: nil,
@@ -79,20 +79,7 @@ defmodule WeatherKit.Config do
          port: port
        }}
       when is_binary(host) and host != "" and port in 1..65_535 and path in [nil, "", "/"] ->
-        true
-
-      {:ok,
-       %URI{
-         scheme: "http",
-         host: host,
-         userinfo: nil,
-         query: nil,
-         fragment: nil,
-         path: path,
-         port: port
-       }}
-      when is_binary(host) and host != "" and port in 1..65_535 and path in [nil, "", "/"] ->
-        loopback_host?(host)
+        scheme == "https" or (scheme == "http" and loopback_host?(host))
 
       _ ->
         false
